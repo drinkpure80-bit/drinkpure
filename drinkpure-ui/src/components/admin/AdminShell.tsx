@@ -9,6 +9,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import type { StaffRole } from "@domain/accounts";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Button } from "@/components/ui/DrinkPureUI";
@@ -22,7 +23,7 @@ const modules = [
   { label: "Bills & payments", to: "/admin/billing", icon: Wallet },
 ] as const;
 
-export function AdminShell({ children, actor }: { children: ReactNode; actor?: string }) {
+export function AdminShell({ children, actor, role }: { children: ReactNode; actor?: string; role?: StaffRole }) {
   return (
     <div className="admin-dashboard">
       <aside className="admin-dashboard-sidebar">
@@ -46,6 +47,9 @@ export function AdminShell({ children, actor }: { children: ReactNode; actor?: s
               </Link>
             );
           })}
+          {role === "admin" && (
+            <Link to="/admin/access"><Users size={16} aria-hidden="true" /> Account access</Link>
+          )}
         </nav>
         <div className="admin-dashboard-account">
           {actor && (

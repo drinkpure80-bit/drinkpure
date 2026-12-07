@@ -1,3 +1,5 @@
+import { registerAccount } from "./accounts-data.ts";
+import { accountHandlers } from "./accounts.ts";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { activeIdentity, type AuthProvider, type AuthSession, type Identity } from "./auth.ts";
@@ -49,16 +51,19 @@ async function body(request: Request) {
   }
 }
 
-type Dependencies = { auth: AuthProvider; db: Database; key: string; now?: () => Date };
+type Dependencies = { auth: AuthProvider; db: Database; key: string; now?: () => Date; siteUrl?: string };
 
-export function createApp({ auth, db, key, now = () => new Date() }: Dependencies) {
-  async function finishAuth(session: AuthSession | null) {
+export function createApp({ auth, db, key, now = () => new Date(), siteUrl = "http://127.0.0.1:8080" }: Dependencies) {
+  const account = accountHandlers(db, auth, siteUrl, now);
+
+  async function finishAuth(session: AuthSession | null, register = false) {
     if (!session) return error("Invalid or expired credentials.", 401);
     const identity = await activeIdentity(db, auth, session.access_token);
     if (!identity) {
       await auth.revoke(session.access_token);
       return error("Invalid or expired credentials.", 401);
     }
+    if (register) await registerAccount(db, identity, false);
     return json(session);
   }
 
@@ -92,10 +97,12 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
     }
   }
 
-  async function recordQuote(request: Request) {
+  async function recordQuote(request: Request, token?: string) {
     const parsed = quoteSchema.safeParse(await body(request));
     if (!parsed.success) return error("Check your quote request and try again.", 400);
     const { id, quote, source } = parsed.data;
+    const submitter = token ? await auth.user(token) : null;
+    const verifiedRecipient = submitter && submitter.email.toLowerCase() === quote.workEmail.toLowerCase() ? submitter : null;
     const sourceHash = createHmac("sha256", key).update(source).digest("hex");
     const outcome = await db.transaction(async (query) => {
       await query("select id from drinkpure.workspace_lock where id = 1 for update");
@@ -118,6 +125,13 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
         sourceHash,
       ]);
       await query("insert into drinkpure.email_outbox(quote_id) values ($1)", [id]);
+      if (verifiedRecipient) {
+        await query(
+          `insert into drinkpure.account_email_jobs(user_id, kind, recipient, quote_id)
+           select user_id, 'quote-receipt', $2, $3 from drinkpure.customer_profiles where user_id = $1`,
+          [verifiedRecipient.id, verifiedRecipient.email, id],
+        );
+      }
       return 201;
     });
     if (outcome === 429) return error("Too many requests. Try again later.", outcome);
@@ -130,7 +144,9 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
     const route = `${request.method} ${url.pathname}`;
     try {
       if (route === "GET /health") {
-        await db.query("select id from drinkpure.workspace_lock where id = 1");
+        await db.query(
+          "select id, (select count(*) from drinkpure.customer_memberships where false) from drinkpure.workspace_lock where id = 1",
+        );
         return json({ ok: true });
       }
       if (!validInternalKey(key, request.headers.get("x-drinkpure-key")))
@@ -138,16 +154,16 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
       if (route === "POST /v1/auth/sign-in") {
         const parsed = loginSchema.safeParse(await body(request));
         if (!parsed.success) return error("Invalid or expired credentials.", 401);
-        return await finishAuth(await auth.password(parsed.data.email, parsed.data.password));
+        return await finishAuth(await auth.password(parsed.data.email, parsed.data.password), true);
       }
       if (route === "POST /v1/auth/refresh") {
         const parsed = refreshSchema.safeParse(await body(request));
         if (!parsed.success) return error("Invalid or expired credentials.", 401);
         return await finishAuth(await auth.refresh(parsed.data.token));
       }
-      if (route === "POST /v1/quotes") return await recordQuote(request);
-
       const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+      if (route === "POST /v1/quotes") return await recordQuote(request, token);
+      if (url.pathname.startsWith("/v1/account/")) return await account(request, url.pathname, token, () => body(request));
       if (!token) return error("Sign in to continue.", 401);
       if (route === "POST /v1/auth/sign-out") {
         await auth.revoke(token);
@@ -155,7 +171,7 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
       }
       const identity = await activeIdentity(db, auth, token);
       if (!identity) return error("Sign in to continue.", 401);
-      if (route === "GET /v1/auth/me") return json({ actor: identity.email });
+      if (route === "GET /v1/auth/me") return json({ actor: identity.email, role: identity.role });
       if (route === "POST /v1/admin/commands") return await recordCommand(request, identity);
       if (
         ![
@@ -174,6 +190,7 @@ export function createApp({ auth, db, key, now = () => new Date() }: Dependencie
         return json({
           ...buildAdminDashboard(data, url.searchParams.get("company") ?? undefined),
           actor: identity.email,
+          role: identity.role,
         });
       }
       if (route === "GET /v1/admin/companies")

@@ -83,3 +83,7 @@ The API tests apply the migration to disposable embedded Postgres. The UI smoke 
 Local route and binding checks passed. Hosted sign-in, database connectivity, and real email delivery are pending provider configuration and verification.
 
 For more detail, see the [API overview](doc/11-api-overview.md), [database overview](doc/12-database-overview.md), [environment and deployment guide](doc/13-environment-and-deployment.md), and [integration runbook](drinkpure-api/doc/03-integration-runbook.md).
+
+## Account roles and email setup
+
+DrinkPure has an administrator and staff operations portal, plus a customer account for approved company records. Use the [account roles and setup guide](doc/18-account-roles-and-user-flows.md) for first-admin provisioning, Google and email signup, and Resend configuration.

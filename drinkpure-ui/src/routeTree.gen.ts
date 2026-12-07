@@ -16,7 +16,15 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PlansRouteImport } from './routes/plans'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as AccountCallbackRouteImport } from './routes/account.callback'
+import { Route as AccountRecoverRouteImport } from './routes/account.recover'
+import { Route as AccountResetRouteImport } from './routes/account.reset'
+import { Route as AccountSignInRouteImport } from './routes/account.sign-in'
+import { Route as AccountSignUpRouteImport } from './routes/account.sign-up'
+import { Route as AccountVerifyRouteImport } from './routes/account.verify'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAccessRouteImport } from './routes/admin.access'
 import { Route as AdminBillingRouteImport } from './routes/admin.billing'
 import { Route as AdminCompaniesRouteImport } from './routes/admin.companies'
 import { Route as AdminDeliveriesRouteImport } from './routes/admin.deliveries'
@@ -76,9 +84,49 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountCallbackRoute = AccountCallbackRouteImport.update({
+  id: '/account/callback',
+  path: '/account/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRecoverRoute = AccountRecoverRouteImport.update({
+  id: '/account/recover',
+  path: '/account/recover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountResetRoute = AccountResetRouteImport.update({
+  id: '/account/reset',
+  path: '/account/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSignInRoute = AccountSignInRouteImport.update({
+  id: '/account/sign-in',
+  path: '/account/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSignUpRoute = AccountSignUpRouteImport.update({
+  id: '/account/sign-up',
+  path: '/account/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountVerifyRoute = AccountVerifyRouteImport.update({
+  id: '/account/verify',
+  path: '/account/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAccessRoute = AdminAccessRouteImport.update({
+  id: '/admin/access',
+  path: '/admin/access',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBillingRoute = AdminBillingRouteImport.update({
@@ -211,6 +259,13 @@ export interface FileRoutesByFullPath {
   '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/account/callback': typeof AccountCallbackRoute
+  '/account/recover': typeof AccountRecoverRoute
+  '/account/reset': typeof AccountResetRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
+  '/account/verify': typeof AccountVerifyRoute
+  '/admin/access': typeof AdminAccessRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/deliveries': typeof AdminDeliveriesRoute
@@ -218,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/admin/sign-in': typeof AdminSignInRoute
   '/admin/stock': typeof AdminStockRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/admin/billing/payments': typeof AdminBillingPaymentsRoute
@@ -244,6 +300,13 @@ export interface FileRoutesByTo {
   '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/account/callback': typeof AccountCallbackRoute
+  '/account/recover': typeof AccountRecoverRoute
+  '/account/reset': typeof AccountResetRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
+  '/account/verify': typeof AccountVerifyRoute
+  '/admin/access': typeof AdminAccessRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/deliveries': typeof AdminDeliveriesRoute
@@ -251,6 +314,7 @@ export interface FileRoutesByTo {
   '/admin/sign-in': typeof AdminSignInRoute
   '/admin/stock': typeof AdminStockRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/account': typeof AccountIndexRoute
   '/admin': typeof AdminIndexRoute
   '/products': typeof ProductsIndexRoute
   '/admin/billing/payments': typeof AdminBillingPaymentsRoute
@@ -278,6 +342,13 @@ export interface FileRoutesById {
   '/plans': typeof PlansRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/account/callback': typeof AccountCallbackRoute
+  '/account/recover': typeof AccountRecoverRoute
+  '/account/reset': typeof AccountResetRoute
+  '/account/sign-in': typeof AccountSignInRoute
+  '/account/sign-up': typeof AccountSignUpRoute
+  '/account/verify': typeof AccountVerifyRoute
+  '/admin/access': typeof AdminAccessRoute
   '/admin/billing': typeof AdminBillingRoute
   '/admin/companies': typeof AdminCompaniesRoute
   '/admin/deliveries': typeof AdminDeliveriesRoute
@@ -285,6 +356,7 @@ export interface FileRoutesById {
   '/admin/sign-in': typeof AdminSignInRoute
   '/admin/stock': typeof AdminStockRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/account/': typeof AccountIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/products/': typeof ProductsIndexRoute
   '/admin/billing_/payments': typeof AdminBillingPaymentsRoute
@@ -313,6 +385,13 @@ export interface FileRouteTypes {
     | '/plans'
     | '/privacy'
     | '/terms'
+    | '/account/callback'
+    | '/account/recover'
+    | '/account/reset'
+    | '/account/sign-in'
+    | '/account/sign-up'
+    | '/account/verify'
+    | '/admin/access'
     | '/admin/billing'
     | '/admin/companies'
     | '/admin/deliveries'
@@ -320,6 +399,7 @@ export interface FileRouteTypes {
     | '/admin/sign-in'
     | '/admin/stock'
     | '/products/$slug'
+    | '/account/'
     | '/admin/'
     | '/products/'
     | '/admin/billing/payments'
@@ -346,6 +426,13 @@ export interface FileRouteTypes {
     | '/plans'
     | '/privacy'
     | '/terms'
+    | '/account/callback'
+    | '/account/recover'
+    | '/account/reset'
+    | '/account/sign-in'
+    | '/account/sign-up'
+    | '/account/verify'
+    | '/admin/access'
     | '/admin/billing'
     | '/admin/companies'
     | '/admin/deliveries'
@@ -353,6 +440,7 @@ export interface FileRouteTypes {
     | '/admin/sign-in'
     | '/admin/stock'
     | '/products/$slug'
+    | '/account'
     | '/admin'
     | '/products'
     | '/admin/billing/payments'
@@ -379,6 +467,13 @@ export interface FileRouteTypes {
     | '/plans'
     | '/privacy'
     | '/terms'
+    | '/account/callback'
+    | '/account/recover'
+    | '/account/reset'
+    | '/account/sign-in'
+    | '/account/sign-up'
+    | '/account/verify'
+    | '/admin/access'
     | '/admin/billing'
     | '/admin/companies'
     | '/admin/deliveries'
@@ -386,6 +481,7 @@ export interface FileRouteTypes {
     | '/admin/sign-in'
     | '/admin/stock'
     | '/products/$slug'
+    | '/account/'
     | '/admin/'
     | '/products/'
     | '/admin/billing_/payments'
@@ -413,6 +509,13 @@ export interface RootRouteChildren {
   PlansRoute: typeof PlansRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  AccountCallbackRoute: typeof AccountCallbackRoute
+  AccountRecoverRoute: typeof AccountRecoverRoute
+  AccountResetRoute: typeof AccountResetRoute
+  AccountSignInRoute: typeof AccountSignInRoute
+  AccountSignUpRoute: typeof AccountSignUpRoute
+  AccountVerifyRoute: typeof AccountVerifyRoute
+  AdminAccessRoute: typeof AdminAccessRoute
   AdminBillingRoute: typeof AdminBillingRoute
   AdminCompaniesRoute: typeof AdminCompaniesRoute
   AdminDeliveriesRoute: typeof AdminDeliveriesRoute
@@ -420,6 +523,7 @@ export interface RootRouteChildren {
   AdminSignInRoute: typeof AdminSignInRoute
   AdminStockRoute: typeof AdminStockRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  AccountIndexRoute: typeof AccountIndexRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   AdminBillingPaymentsRoute: typeof AdminBillingPaymentsRoute
@@ -490,11 +594,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account/': {
+      id: '/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/callback': {
+      id: '/account/callback'
+      path: '/account/callback'
+      fullPath: '/account/callback'
+      preLoaderRoute: typeof AccountCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/recover': {
+      id: '/account/recover'
+      path: '/account/recover'
+      fullPath: '/account/recover'
+      preLoaderRoute: typeof AccountRecoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/reset': {
+      id: '/account/reset'
+      path: '/account/reset'
+      fullPath: '/account/reset'
+      preLoaderRoute: typeof AccountResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/sign-in': {
+      id: '/account/sign-in'
+      path: '/account/sign-in'
+      fullPath: '/account/sign-in'
+      preLoaderRoute: typeof AccountSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/sign-up': {
+      id: '/account/sign-up'
+      path: '/account/sign-up'
+      fullPath: '/account/sign-up'
+      preLoaderRoute: typeof AccountSignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/verify': {
+      id: '/account/verify'
+      path: '/account/verify'
+      fullPath: '/account/verify'
+      preLoaderRoute: typeof AccountVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/access': {
+      id: '/admin/access'
+      path: '/admin/access'
+      fullPath: '/admin/access'
+      preLoaderRoute: typeof AdminAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/billing': {
@@ -669,6 +829,13 @@ const rootRouteChildren: RootRouteChildren = {
   PlansRoute: PlansRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  AccountCallbackRoute: AccountCallbackRoute,
+  AccountRecoverRoute: AccountRecoverRoute,
+  AccountResetRoute: AccountResetRoute,
+  AccountSignInRoute: AccountSignInRoute,
+  AccountSignUpRoute: AccountSignUpRoute,
+  AccountVerifyRoute: AccountVerifyRoute,
+  AdminAccessRoute: AdminAccessRoute,
   AdminBillingRoute: AdminBillingRoute,
   AdminCompaniesRoute: AdminCompaniesRoute,
   AdminDeliveriesRoute: AdminDeliveriesRoute,
@@ -676,6 +843,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminSignInRoute: AdminSignInRoute,
   AdminStockRoute: AdminStockRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  AccountIndexRoute: AccountIndexRoute,
   AdminIndexRoute: AdminIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   AdminBillingPaymentsRoute: AdminBillingPaymentsRoute,

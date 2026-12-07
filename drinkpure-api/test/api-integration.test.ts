@@ -203,7 +203,7 @@ it("sends password and user verification requests to the Supabase Auth API", asy
     async (input, init) => {
       calls.push({ url: String(input), init });
       return String(input).endsWith("/user")
-        ? Response.json(testIdentity)
+        ? Response.json({ ...testIdentity, email_confirmed_at: "2026-12-07T09:00:00Z" })
         : Response.json({ access_token: testToken, refresh_token: testRefresh, expires_in: 3600 });
     },
   );

@@ -1,3 +1,4 @@
+import type { StaffRole } from "./domain/accounts.ts";
 import type { Database } from "./database.ts";
 
 export interface AuthSession {
@@ -15,13 +16,19 @@ export interface AuthProvider {
   password(email: string, password: string): Promise<AuthSession | null>;
   refresh(token: string): Promise<AuthSession | null>;
   user(token: string): Promise<Identity | null>;
+  startGoogle?(challenge: string, callback: string): string;
+  exchange?(code: string, verifier: string): Promise<AuthSession | null>;
+  signup?(email: string, password: string): Promise<void>;
+  recover?(email: string): Promise<void>;
+  verify?(hash: string, type: "email" | "recovery"): Promise<AuthSession | null>;
+  updatePassword?(token: string, password: string): Promise<boolean>;
   revoke(token: string): Promise<void>;
 }
 
 export function createSupabaseAuth(url: string, key: string, transport = fetch): AuthProvider {
-  async function request(path: string, body?: object, token?: string) {
+  async function request(path: string, body?: object, token?: string, method = body ? "POST" : "GET") {
     const response = await transport(new URL(`/auth/v1/${path}`, url), {
-      method: body ? "POST" : "GET",
+      method,
       headers: {
         apikey: key,
         "Content-Type": "application/json",
@@ -47,11 +54,23 @@ export function createSupabaseAuth(url: string, key: string, transport = fetch):
   return {
     password: (email, password) => session("token?grant_type=password", { email, password }),
     refresh: (token) => session("token?grant_type=refresh_token", { refresh_token: token }),
+    startGoogle(challenge, callback) {
+      const target = new URL("/auth/v1/authorize", url);
+      target.search = new URLSearchParams({
+        provider: "google", redirect_to: callback, code_challenge: challenge, code_challenge_method: "s256",
+      }).toString();
+      return target.toString();
+    },
+    exchange: (code, verifier) => session("token?grant_type=pkce", { auth_code: code, code_verifier: verifier }),
+    async signup(email, password) { await request("signup", { email, password }); },
+    async recover(email) { await request("recover", { email }); },
+    verify: (hash, type) => session("verify", { token_hash: hash, type }),
+    async updatePassword(token, password) { return !!await request("user", { password }, token, "PUT"); },
     async user(token) {
       const response = await request("user", undefined, token);
       if (!response) return null;
-      const { id, email } = (await response.json()) as Identity;
-      return id && email ? { id, email } : null;
+      const { id, email, email_confirmed_at } = (await response.json()) as Identity & { email_confirmed_at?: string };
+      return id && email && email_confirmed_at ? { id, email } : null;
     },
     async revoke(token) {
       await request("logout?scope=local", {}, token);
@@ -62,9 +81,14 @@ export function createSupabaseAuth(url: string, key: string, transport = fetch):
 export async function activeIdentity(db: Database, auth: AuthProvider, token: string) {
   const identity = await auth.user(token);
   if (!identity) return null;
-  const result = await db.query(
-    "select 1 from drinkpure.staff where user_id::text = $1 and active",
-    [identity.id],
+  const role = await staffRole(db, identity.id);
+  return role ? { ...identity, role } : null;
+}
+
+export async function staffRole(db: Database, userId: string) {
+  const { rows } = await db.query<{ role: StaffRole }>(
+    "select role from drinkpure.staff where user_id = $1 and active",
+    [userId],
   );
-  return result.rows.length ? identity : null;
+  return rows[0]?.role ?? null;
 }

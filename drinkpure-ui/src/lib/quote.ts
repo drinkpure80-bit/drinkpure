@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { quoteFormSchema } from "@domain/quote";
+import { sessionToken } from "@/server/admin-auth";
 import { apiRequest, ApiError } from "@/server/api-client";
 
 export const submitQuote = createServerFn({ method: "POST" })
@@ -9,7 +10,8 @@ export const submitQuote = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     try {
       const source = getRequestIP({ xForwardedFor: process.env["VERCEL"] === "1" }) ?? "unknown";
-      await apiRequest("/v1/quotes", { body: { ...data, source } });
+      const token = await sessionToken().catch(() => null);
+      await apiRequest("/v1/quotes", { body: { ...data, source }, ...(token ? { token } : {}) });
       return { ok: true } as const;
     } catch (error) {
       const message =

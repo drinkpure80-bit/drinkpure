@@ -61,14 +61,28 @@ const collections = [
 
 type Persisted = Pick<AdminData, (typeof collections)[number] | "warehouse" | "drivers">;
 
-const workspaceQuery = `select jsonb_build_object(
-  ${collections.map((name) => `'${name}', coalesce((select jsonb_agg(payload order by id) from drinkpure.${name}), '[]'::jsonb)`).join(",")},
-  'drivers', coalesce((select jsonb_agg(name order by name) from drinkpure.drivers where active), '[]'::jsonb),
-  'warehouse', (select to_jsonb(warehouse) from drinkpure.warehouse)
-) as workspace`;
+const companyScope: Partial<Record<(typeof collections)[number], string>> = {
+  companies: "id = any($1::text[])",
+  orders: "company_id = any($1::text[])",
+  deliveries: "order_id in (select id from drinkpure.orders where company_id = any($1::text[]))",
+  bills: "company_id = any($1::text[])",
+  payments: "bill_id in (select id from drinkpure.bills where company_id = any($1::text[]))",
+};
 
-export async function readWorkspace(query: Query, now: Date): Promise<AdminData> {
-  const workspace = (await query<{ workspace: Persisted }>(workspaceQuery)).rows[0]?.workspace;
+function workspaceQuery(scoped: boolean) {
+  return `select jsonb_build_object(
+    ${collections.map((name) => {
+      const predicate = scoped && name !== "products" ? ` where ${companyScope[name] ?? "false"}` : "";
+      return `'${name}', coalesce((select jsonb_agg(payload order by id) from drinkpure.${name}${predicate}), '[]'::jsonb)`;
+    }).join(",")},
+    'drivers', coalesce((select jsonb_agg(name order by name) from drinkpure.drivers where active), '[]'::jsonb),
+    'warehouse', (select to_jsonb(warehouse) from drinkpure.warehouse)
+  ) as workspace`;
+}
+
+export async function readWorkspace(query: Query, now: Date, companyIds?: string[]): Promise<AdminData> {
+  const { rows } = await query<{ workspace: Persisted }>(workspaceQuery(!!companyIds), companyIds ? [companyIds] : []);
+  const workspace = rows[0]?.workspace;
   if (!workspace?.warehouse) throw new Error("The workspace tables are not initialized.");
   return refreshAdminRecords(
     {

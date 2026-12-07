@@ -2,8 +2,8 @@
 
 ## 1. Supabase
 
-1. Create or choose the Supabase project. Apply [the migration](../drinkpure-api/db/migrations/202612070001_drinkpure.sql) against that project once through SQL Editor or the project's migration workflow.
-2. Create the admin user in Supabase Auth. Add that account's user ID to `drinkpure.staff`. Disable public signups if this project serves staff accounts only.
+1. Create or choose the Supabase project. Apply the [migrations](../drinkpure-api/db/migrations/) in filename order using the project's migration workflow or SQL Editor.
+2. Configure the first administrator, email signup, Google OAuth, and Resend SMTP using the [account setup guide](18-account-roles-and-user-flows.md).
 3. Give Render an application database login with access to the private schema. Use a TLS-verified direct or session pooler connection. Supply the CA from Supabase if your connection requires it. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
 4. Add at least one active delivery assignee through the driver roster before scheduling a stop. See [schema setup](../drinkpure-api/doc/02-database-schema.md).
 

@@ -1,19 +1,15 @@
 # 14: Authentication and Email
 
-## 1. Admin access
+## 1. Role and session checks
 
-1. Create a staff account in Supabase Auth and grant access using its UUID in `drinkpure.staff`.
-2. Staff submit email and password on `/admin/sign-in`. Render exchanges them with Supabase Auth, confirms the account is active, and returns tokens to the Vercel server.
-3. Vercel encrypts the session in an HTTP-only cookie. Render checks the user and staff status on admin reads and writes. Expired sessions refresh through Supabase; invalid sessions return to sign-in.
-4. Sign-out clears the browser session and requests Supabase session revocation. Set `staff.active` to false to block subsequent admin requests for an account.
+Supabase Auth verifies identity. The Render API looks up the verified user UUID for every protected request. Admins and staff enter the operations portal. Customers enter their own account and see only companies with an approved active membership. Access changes take effect on the next request. See [account roles and user flows](18-account-roles-and-user-flows.md) for setup and role permissions.
 
-## 2. Quote notifications
+Vercel keeps the Supabase session in an encrypted, HTTP-only cookie. It refreshes expired sessions server-side. Sign-out clears the cookie and requests Supabase session revocation.
 
-1. The public quote form validates the submission and sends it through the Vercel server.
-2. The API saves the quote and notification job together in Postgres. A confirmed save is enough to show success on the website.
-3. If configured, the Render worker claims pending jobs and sends a plain-text email to the internal sales inbox through Resend. The work email becomes the reply-to address.
-4. The worker records the provider ID on success. Failures retry with a delay, up to six attempts. Check the outbox for exhausted jobs before requeuing. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email)
+## 2. Supabase Auth mail
 
-## 3. Auth emails
+Install the [signup confirmation and password recovery templates](../drinkpure-api/emails/supabase/) in Supabase Auth. Template links go to a DrinkPure confirmation screen, where a form submission consumes the token. Set Supabase custom SMTP to use Resend with a verified sender domain. [Resend for Supabase SMTP](https://resend.com/docs/send-with-supabase-smtp)
 
-Use a Resend-verified sender domain for authentication emails. Set Resend SMTP in Supabase Auth for confirmation, invitation, and recovery emails sent by Supabase. The public DrinkPure sign-in page uses password sign-in. [Resend for Supabase SMTP](https://resend.com/docs/send-with-supabase-smtp)
+## 3. Transactional mail
+
+The API queues the welcome, company approval, and authenticated quote receipt emails. Public quotes continue to trigger the internal sales notification. Quote submission succeeds when the database saves it. The Render worker sends queued emails through Resend and records the provider ID. Read the attempts and retry timestamps before requeueing an exhausted job. [Resend Send Email API](https://resend.com/docs/api-reference/emails/send-email)

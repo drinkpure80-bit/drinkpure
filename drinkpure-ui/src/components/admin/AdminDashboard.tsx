@@ -8,6 +8,7 @@ import {
 } from "@/components/admin/AdminDashboardInsights";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Button } from "@/components/ui/DrinkPureUI";
+import type { StaffRole } from "@domain/accounts";
 import type { AdminDashboardReport } from "@domain/admin-dashboard-report";
 import { formatCurrency } from "@/lib/formatCurrency";
 
@@ -55,7 +56,7 @@ function DashboardPanel({
 }
 
 interface DashboardProps {
-  initialReport: AdminDashboardReport & { actor: string };
+  initialReport: AdminDashboardReport & { actor: string; role: StaffRole };
   onChangeCompany: (companyId?: string) => void;
   onRefresh: () => Promise<AdminDashboardReport>;
 }
@@ -116,7 +117,7 @@ export function AdminDashboard({ initialReport, onChangeCompany, onRefresh }: Da
   }
 
   return (
-    <AdminShell actor={initialReport.actor}>
+    <AdminShell actor={initialReport.actor} role={initialReport.role}>
       <header className="admin-dashboard-heading">
         <div>
           <p className="admin-dashboard-date">{formatDay(report.asOf.day)}</p>

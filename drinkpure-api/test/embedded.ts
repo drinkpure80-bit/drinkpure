@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import type { Database, Query } from "../src/database.ts";
 import type { AuthProvider } from "../src/auth.ts";
 
@@ -13,9 +13,10 @@ export const testRefresh = "embedded-postgres-test-refresh";
 export async function embeddedDatabase() {
   const pg = new PGlite();
   await pg.exec("create schema auth; create table auth.users(id uuid primary key);");
-  await pg.exec(
-    await readFile(new URL("../db/migrations/202612070001_drinkpure.sql", import.meta.url), "utf8"),
-  );
+  const migrations = new URL("../db/migrations/", import.meta.url);
+  for (const filename of (await readdir(migrations)).filter((file) => file.endsWith(".sql")).sort()) {
+    await pg.exec(await readFile(new URL(filename, migrations), "utf8"));
+  }
   await pg.query("insert into auth.users values ($1)", [testIdentity.id]);
   await pg.query("insert into drinkpure.staff (user_id) values ($1)", [testIdentity.id]);
   await pg.query(

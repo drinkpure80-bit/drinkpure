@@ -65,7 +65,7 @@ export function Header() {
 
         <div className="hidden lg:flex">
           <Button asChild size="sm">
-            <Link to="/admin/sign-in">Login</Link>
+            <Link to="/account/sign-in">Login</Link>
           </Button>
         </div>
 
@@ -100,7 +100,7 @@ export function Header() {
             ))}
             <div className="mt-3 border-t border-border-subtle pt-4">
               <Button asChild className="w-full">
-                <Link to="/admin/sign-in">Login</Link>
+                <Link to="/account/sign-in">Login</Link>
               </Button>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { clearSession, getCookie, getSession, updateSession } from "@tanstack/re
 import { apiRequest, ApiError } from "./api-client";
 
 const sessionName = "drinkpure-session";
-type Session = { access_token: string; refresh_token: string; expires_in: number };
+export type Session = { access_token: string; refresh_token: string; expires_in: number };
 type StoredSession = { access: string; refresh: string; expiresAt: number };
 
 function cookieSettings() {
@@ -30,7 +30,7 @@ async function storeSession(
   return session.access_token;
 }
 
-async function adminToken() {
+export async function sessionToken() {
   const settings = cookieSettings();
   if (!settings || !getCookie(sessionName)) return null;
   const { data } = await getSession<Partial<StoredSession>>(settings);
@@ -39,7 +39,7 @@ async function adminToken() {
   try {
     return await storeSession(
       settings,
-      await apiRequest<Session>("/v1/auth/refresh", { body: { token: data.refresh } }),
+      await apiRequest<Session>("/v1/account/refresh", { body: { token: data.refresh } }),
     );
   } catch (error) {
     if (!(error instanceof ApiError) || error.statusCode !== 401) throw error;
@@ -48,24 +48,43 @@ async function adminToken() {
   }
 }
 
-export async function adminRequest<T>(path: string, body?: object) {
+export async function startSession(session: Session) {
+  const settings = cookieSettings();
+  if (!settings) throw new ApiError(503, "Sign-in is unavailable.");
+  await clearSession(settings);
+  await storeSession(settings, session);
+}
+
+export async function authenticatedRequest<T>(
+  path: string,
+  login: "/admin/sign-in" | "/account/sign-in",
+  body?: object,
+) {
   try {
-    const token = await adminToken();
-    if (!token) throw redirect({ to: "/admin/sign-in" });
+    const token = await sessionToken();
+    if (!token) throw redirect({ to: login });
     return await apiRequest<T>(path, { token, ...(body ? { body } : {}) });
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) {
       const settings = cookieSettings();
       if (settings) await clearSession(settings);
-      throw redirect({ to: "/admin/sign-in" });
+      throw redirect({ to: login });
     }
     throw error;
   }
 }
 
+export function adminRequest<T>(path: string, body?: object) {
+  return authenticatedRequest<T>(path, "/admin/sign-in", body);
+}
+
+export function accountRequest<T>(path: string, body?: object) {
+  return authenticatedRequest<T>(path, "/account/sign-in", body);
+}
+
 export async function hasAdminSession() {
   try {
-    const token = await adminToken();
+    const token = await sessionToken();
     if (!token) return false;
     await apiRequest("/v1/auth/me", { token });
     return true;
@@ -91,8 +110,8 @@ export async function signOutAdmin() {
   const settings = cookieSettings();
   if (!settings) return;
   try {
-    const token = await adminToken();
-    if (token) await apiRequest("/v1/auth/sign-out", { token, body: {} });
+    const token = await sessionToken();
+    if (token) await apiRequest("/v1/account/sign-out", { token, body: {} });
   } finally {
     await clearSession(settings);
   }

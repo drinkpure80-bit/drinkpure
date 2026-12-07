@@ -13,7 +13,10 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
   const ssl = env["DATABASE_SSL"]?.trim() !== "false";
   if (!ssl && env["NODE_ENV"] === "production")
     throw new Error("Database TLS is required in production.");
+  const siteUrl = new URL(env["DRINKPURE_SITE_URL"]?.trim() || (env["NODE_ENV"] === "production" ? required("DRINKPURE_SITE_URL") : "http://127.0.0.1:8080"));
+  if (env["NODE_ENV"] === "production" && siteUrl.protocol !== "https:") throw new Error("DRINKPURE_SITE_URL must use HTTPS in production.");
   return {
+    siteUrl: siteUrl.origin,
     port,
     internalKey,
     databaseUrl: required("DATABASE_URL"),
