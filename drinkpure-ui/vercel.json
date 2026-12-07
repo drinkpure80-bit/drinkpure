@@ -1,3 +1,6 @@
 {
-  "installCommand": "bun install --frozen-lockfile && npm ci --prefix ../drinkpure-api --omit=dev"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "tanstack-start",
+  "installCommand": "NODE_ENV=development bun install --frozen-lockfile && npm ci --prefix ../drinkpure-api --omit=dev",
+  "buildCommand": "npm run build"
 }

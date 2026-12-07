@@ -13,7 +13,7 @@ Set the service root to `drinkpure-api`, the build command to `npm ci --omit=dev
 
 ## 3. Vercel UI
 
-Set the Vercel root to `drinkpure-ui` and enable **Include source files outside of the Root Directory** so the build can read the shared domain contracts. Use Node 22. The install command reads the UI's Bun lock and the API's npm lock. Set the variables from the [UI environment template](../drinkpure-ui/.env.example) and point the API origin at the Render HTTPS address. Leave the build output setting on the framework default. [TanStack Start deployment guide](https://vercel.com/kb/guide/deploy-a-tanstack-start-app-to-vercel)
+Set the Vercel root to `drinkpure-ui` and enable **Include source files outside of the Root Directory** so the build can read the shared domain contracts. Use Node 22. The install command reads the UI's Bun lock and the API's npm lock. Set the variables from the [UI environment template](../drinkpure-ui/.env.example) and point the API origin at the Render HTTPS address. Use the TanStack Start preset and leave the output directory on the framework default. The checked-in `drinkpure-ui/vercel.json` installs UI development dependencies, including Vite, and runs `npm run build`. If the log says `vite: command not found`, verify the project root and clear any dashboard Install Command override that skips dependency installation or installs production dependencies only. [TanStack Start deployment guide](https://vercel.com/kb/guide/deploy-a-tanstack-start-app-to-vercel)
 
 ## 4. Local development and secrets
 
