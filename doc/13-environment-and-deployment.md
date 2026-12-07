@@ -17,4 +17,11 @@ Set the Vercel root to `drinkpure-ui` and enable **Include source files outside 
 
 ## 4. Local development and secrets
 
-Copy the examples to `drinkpure-ui/.env.local` and `drinkpure-api/.env` if those files do not exist. Generate two independent random secrets with `openssl rand -hex 32`. Share the internal API key between the services and place the other secret in the UI session variable. Keep actual values in ignored files or the providers' environment settings. Start the API and UI separately. The [integration runbook](../drinkpure-api/doc/03-integration-runbook.md) lists the checks to run before and after deployment.
+| Local file | Runtime | Contents |
+| --- | --- | --- |
+| `drinkpure-api/.env` | Render API | Supabase URL and publishable key, Postgres connection, Resend settings, internal API key |
+| `drinkpure-ui/.env.local` | Vercel application server | Render API URL, internal API key, session secret |
+
+Copy the examples if the local files are missing. Generate two independent random values with `openssl rand -hex 32`. Share the internal API key between the services and use the second value for the UI session secret. Both files are ignored by Git. Commit the matching `.env.example` files with placeholders.
+
+The UI server reads its three variables in `drinkpure-ui/src/server/environment.ts`. Vite disables custom browser env variables. Keep env files in the package roots and out of `public/`, which is served as static content. Set hosted values directly in each provider's dashboard. Start the API and UI separately. The [integration runbook](../drinkpure-api/doc/03-integration-runbook.md) lists the checks to run before and after deployment.

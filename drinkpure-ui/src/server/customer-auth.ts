@@ -3,14 +3,15 @@ import { accountPassword, emailAddress, type AccountRole } from "@domain/account
 import { accountHeaders } from "@/lib/account-headers";
 import { apiRequest } from "./api-client";
 import { isSameOriginForm, startSession, type Session } from "./admin-auth";
+import { getSessionSecret } from "./environment";
 
 export function accountRedirect(location: string) {
   return new Response(null, { status: 303, headers: { ...accountHeaders(), Location: location } });
 }
 
 function transientCookie(kind: "google" | "recovery") {
-  const secret = process.env["DRINKPURE_SESSION_SECRET"];
-  if (!secret || secret.length < 32) throw new Error("Account sign-in is unavailable.");
+  const secret = getSessionSecret();
+  if (!secret) throw new Error("Account sign-in is unavailable.");
   return {
     name: `drinkpure-${kind}`,
     password: secret,

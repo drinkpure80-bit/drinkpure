@@ -18,14 +18,20 @@ dist-ssr
 coverage/
 *.tsbuildinfo
 *.local
+# Keep private env files and backups out of Git in every package.
 .env
 .env.*
+.env~
+.envrc
+.envrc.*
+*.env
 !.env.example
 .vercel/
 
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
+.dev.vars.*
 
 # Editor directories and files
 .vscode/*

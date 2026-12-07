@@ -1,3 +1,5 @@
+import { getApiEnvironment } from "./environment";
+
 export class ApiError extends Error {
   readonly statusCode: number;
 
@@ -11,17 +13,15 @@ export async function apiRequest<T>(
   path: string,
   options: { token?: string; body?: object } = {},
 ): Promise<T> {
-  const endpoint = process.env["DRINKPURE_API_URL"];
-  const key = process.env["DRINKPURE_INTERNAL_API_KEY"];
-  if (!endpoint || !key || key.length < 32)
-    throw new ApiError(503, "DrinkPure API is not configured.");
+  const environment = getApiEnvironment();
+  if (!environment) throw new ApiError(503, "DrinkPure API is not configured.");
 
   let response: Response;
   try {
-    response = await fetch(new URL(path, endpoint), {
+    response = await fetch(new URL(path, environment.url), {
       method: options.body ? "POST" : "GET",
       headers: {
-        "x-drinkpure-key": key,
+        "x-drinkpure-key": environment.internalKey,
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}),
         ...(options.body ? { "Content-Type": "application/json" } : {}),
       },

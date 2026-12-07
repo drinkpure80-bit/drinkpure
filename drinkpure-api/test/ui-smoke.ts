@@ -146,6 +146,12 @@ try {
     }
   }
   assert.ok(ready, "UI started");
+  const apiEnvPath = fileURLToPath(new URL("../.env", import.meta.url));
+  for (const path of ["/.env", "/.env.local", `/@fs${apiEnvPath}`]) {
+    const response = await fetch(origin + path, { signal: AbortSignal.timeout(5_000) });
+    assert.ok(response.status === 403 || response.status === 404, `Private env file at ${path}`);
+    await response.body?.cancel();
+  }
   for (const path of publicRoutes) await page(path);
   await page("/products/missing-product", undefined, 404);
   await page("/missing-page", undefined, 404);

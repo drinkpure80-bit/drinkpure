@@ -1,14 +1,15 @@
 import { redirect } from "@tanstack/react-router";
 import { clearSession, getCookie, getSession, updateSession } from "@tanstack/react-start/server";
 import { apiRequest, ApiError } from "./api-client";
+import { getSessionSecret } from "./environment";
 
 const sessionName = "drinkpure-session";
 export type Session = { access_token: string; refresh_token: string; expires_in: number };
 type StoredSession = { access: string; refresh: string; expiresAt: number };
 
 function cookieSettings() {
-  const secret = process.env["DRINKPURE_SESSION_SECRET"];
-  if (!secret || secret.length < 32) return null;
+  const secret = getSessionSecret();
+  if (!secret) return null;
   return {
     name: sessionName,
     password: secret,

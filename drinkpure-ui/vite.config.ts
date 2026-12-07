@@ -5,12 +5,26 @@ import react from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 
+const uiRoot = fileURLToPath(new URL(".", import.meta.url));
+const localServerVariables = [
+  "DRINKPURE_API_URL",
+  "DRINKPURE_INTERNAL_API_KEY",
+  "DRINKPURE_SESSION_SECRET",
+] as const;
+
 export default defineConfig(({ command, isPreview, mode }) => {
   if (command === "serve") {
-    Object.assign(process.env, loadEnv(mode, process.cwd(), "DRINKPURE_"));
+    const localEnv = loadEnv(mode, uiRoot, "DRINKPURE_");
+    for (const key of localServerVariables) {
+      const value = localEnv[key];
+      if (value !== undefined) process.env[key] ??= value;
+    }
   }
 
   return {
+    envDir: uiRoot,
+    // Browser code does not need any application environment variables.
+    envPrefix: [],
     plugins: [
       tailwindcss(),
       tanstackStart({
@@ -30,10 +44,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
     server: {
       port: 8080,
       fs: {
-        allow: [
-          fileURLToPath(new URL(".", import.meta.url)),
-          fileURLToPath(new URL("../drinkpure-api/src/domain", import.meta.url)),
-        ],
+        allow: [uiRoot, fileURLToPath(new URL("../drinkpure-api/src/domain", import.meta.url))],
       },
     },
   };
